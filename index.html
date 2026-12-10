@@ -75,7 +75,7 @@
     <section aria-labelledby="play-title">
       <h2 id="play-title">街區散步・可玩原型</h2>
       <div class="game-shell">
-        <div class="game-top"><span><strong>新港市</strong> / 中央街區</span><span><span id="district-label">市中心</span> · 📷 <span id="photo-count">0/7</span> · 交通 <span id="travel-mode">步行</span> · 警方關注 <span id="police-count">0</span></span></div>
+        <div class="game-top"><span><strong>新港市</strong> / 中央街區</span><span><span id="district-label">市中心</span> · 📷 <span id="photo-count">0/9</span> · 交通 <span id="travel-mode">步行</span> · 警方關注 <span id="police-count">0</span></span></div>
         <canvas id="city" width="960" height="540" tabindex="0" aria-label="俯視角城市地圖，可用方向鍵或 WASD 移動"></canvas>
         <div class="game-controls">
           <p id="game-message" aria-live="polite">點擊或輕觸地圖即可步行；也可用方向鍵或 WASD。走近地點後按 <kbd>E</kbd> 查看。</p>
@@ -137,9 +137,11 @@
         { x: 624, y: 187, name: '中央公園', detail: '幾個居民在樹蔭下聊天，腳踏車沿著步道慢慢經過。' },
         { x: 700, y: 377, name: '河岸碼頭', detail: '河風吹過欄杆，遠處可以看見跨河橋和港區吊臂。' },
         { x: 368, y: 405, name: '轉角書店', detail: '門口的小黑板寫著今晚的讀書會主題。' },
-        { x: 780, y: 136, name: '港區舊車站', detail: '老月台旁還留著褪色的時刻表，遠方傳來港口汽笛聲。' },
+        { x: 820, y: 140, name: '港區舊車站', detail: '老月台旁還留著褪色的時刻表，遠方傳來港口汽笛聲。' },
         { x: 325, y: 270, name: '中央轉運路口', detail: '中央大道和新港路在此交會。向西沿中央大道前往住宅區，向北到市中心，向東接港區方向。' },
-        { x: 686, y: 270, name: '港灣十字路口', detail: '港灣路與新港路相接。沿著南側街道可以走到海邊步道和河岸碼頭。' }
+        { x: 686, y: 270, name: '港灣十字路口', detail: '港灣路與新港路相接。沿著南側街道可以走到海邊步道和河岸碼頭。' },
+        { x: 169, y: 420, name: '郊區小菜園', detail: '街坊在圍籬旁種了蔥、番茄和香草，這段小徑接回市區道路。' },
+        { x: 760, y: 140, name: '港區貨運廣場', detail: '貨車沿著寬闊街道進出，遠處的倉庫和吊臂勾勒出港區日常。' }
       ];
       const photoCount=document.querySelector('#photo-count');
       const saveKey='free-city-prototype-v1';
@@ -197,6 +199,7 @@
         ctx.fillText('中央大道',112,265);ctx.fillText('公園路',431,265);ctx.fillText('港灣路',779,265);
         ctx.save();ctx.translate(331,91);ctx.rotate(-Math.PI/2);ctx.fillText('新港路',0,0);ctx.restore();
         ctx.fillStyle='#6a7464';ctx.beginPath();ctx.arc(325,270,6,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.arc(686,270,6,0,Math.PI*2);ctx.fill();
+        ctx.strokeStyle='#d0c69e';ctx.lineWidth=10;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(165,288);ctx.lineTo(165,420);ctx.stroke();ctx.lineWidth=1;ctx.lineCap='butt';ctx.fillStyle='#7e9a72';ctx.beginPath();ctx.ellipse(170,420,20,13,0,0,Math.PI*2);ctx.fill();
         [[282,263,'#d36f57'],[467,263,'#668ca4'],[663,263,'#d4a354'],[696,345,'#d67762']].forEach(([x,y,c])=>{roundedRect(x,y,22,11,4,c);ctx.fillStyle='#e7e3d0';ctx.fillRect(x+4,y+2,5,3);ctx.fillRect(x+13,y+2,5,3);});
         // Points of interest.
         places.forEach(p=>{ctx.fillStyle=p.photographed?'#8de0bd':'#f5bd73';ctx.beginPath();ctx.arc(p.x,p.y,13,0,Math.PI*2);ctx.fill();ctx.fillStyle='#523f2d';ctx.font='bold 15px system-ui';ctx.textAlign='center';ctx.fillText(p.photographed?'✓':'i',p.x,p.y+5);});
