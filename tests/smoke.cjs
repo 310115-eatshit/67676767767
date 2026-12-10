@@ -5,25 +5,29 @@ const vm = require('node:vm');
 const html = fs.readFileSync('index.html', 'utf8');
 const match = html.match(/<script>([\s\S]*?)<\/script>/);
 assert.ok(match, 'index.html must include the game script');
+assert.match(html, /aria-describedby="game-message"/);
+assert.match(html, /自行車站旁按 <kbd>B<\/kbd> 租還，公車站旁按 <kbd>T<\/kbd> 搭乘/);
 const gameScript = match[1];
 new vm.Script(gameScript, { filename: 'index.html inline game script' });
 
 function createGame(storage = new Map()) {
   const elements = new Map();
   const windowListeners = new Map();
+  let activeElement = null;
   let frameCallback;
   let now = 0;
 
   function element(id) {
     if (!elements.has(id)) {
       elements.set(id, {
+        id,
         textContent: '',
         hidden: false,
         disabled: false,
         dataset: {},
         handlers: {},
         addEventListener(name, handler) { this.handlers[name] = handler; },
-        focus() {},
+        focus() { activeElement = this; },
         getBoundingClientRect() { return { left: 0, top: 0, width: 960, height: 540 }; }
       });
     }
@@ -69,7 +73,9 @@ function createGame(storage = new Map()) {
   return {
     element,
     canvas,
+    questButtons,
     incidentButtons,
+    focusedId() { return activeElement?.id || null; },
     tick(frames) {
       for (let index = 0; index < frames; index += 1) {
         now += 40;
@@ -113,13 +119,30 @@ for (const [choice, expectedMessage, savedField, savedValue] of [
   let game = createGame(storage);
   reachIncident(game);
   assert.equal(game.element('incident-choices').hidden, false);
+  assert.equal(game.focusedId(), 'incident-join');
   game.incidentButtons.find(button => button.dataset.incidentChoice === choice).handlers.click();
   assert.ok(game.element('game-message').textContent.includes(expectedMessage));
+  assert.equal(game.focusedId(), 'city');
   assert.equal(JSON.parse(storage.get('free-city-prototype-v1'))[savedField], savedValue);
 
   game = createGame(storage);
   reachIncident(game);
   assert.match(game.element('game-message').textContent, /受害者已到服務站報案|警方仍在調查/);
+}
+
+// Keyboard users should land on quest choices and return to the map after choosing.
+{
+  const game = createGame();
+  move(game, 'd', 8);
+  move(game, 'w', 6);
+  game.key('e');
+  assert.match(game.element('game-message').textContent, /找到一本素描本/);
+  move(game, 'a', 8);
+  move(game, 's', 3);
+  game.key('e');
+  assert.equal(game.focusedId(), 'quest-return');
+  game.questButtons[0].handlers.click();
+  assert.equal(game.focusedId(), 'city');
 }
 
 // The two new landmarks should be reachable and included in the photo total.
