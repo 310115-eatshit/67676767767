@@ -7,6 +7,7 @@
 - `index.html`：中文介紹頁與可操作的俯視角街區散步原型
 - `knowledge/plan.md`：願景、目前狀態與路線圖
 - `knowledge/experience.md`：開發經驗與可重用範圍
+- `knowledge/decision.md`：等待擁有者確認的決策、推薦與影響
 - `.github/workflows/pages.yml`：GitHub Actions 自動部署
 
 ## 遊玩方式

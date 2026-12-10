@@ -145,6 +145,16 @@ Node.js `vm` 中的隔離 DOM 模擬驗證了受阻後提示、方向鍵接管�
 
 隔離 DOM 測試確認站點範圍限制、鍵盤租借、按鈕歸還與交通狀態更新；相同輸入時間下，騎乘可以到達中央路口地標的互動範圍而步行尚未到達。內嵌 JavaScript 語法檢查通過。真實瀏覽器走查仍待本機預覽可用時完成。
 
+## 2026-12-10：確認 Pages 部署需要先啟用儲存庫設定
+
+### 做法與適用範圍
+
+使用 GitHub Actions 紀錄中的 `configure-pages` 錯誤確認部署失敗原因。若錯誤是 Pages API 回傳 Not Found，應先檢查 Settings → Pages 是否啟用 GitHub Actions 來源；不要把它誤判為前端程式錯誤或反覆修改 workflow 權限。這適用於第一次部署尚未建立 Pages site 的儲存庫。
+
+### 本次觀察
+
+最近的 Actions 執行在設定 Pages 時回傳 Not Found，表示網站尚未啟用。開啟 Pages 會公開發布 `main` 分支靜態內容，因此將這項帳號設定與首次公開部署列為待擁有者確認，詳見 `knowledge/decision.md`。
+
 ## 2026-11-26：GitHub Pages 靜態部署
 
 ### 做法
