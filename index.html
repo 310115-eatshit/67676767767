@@ -123,6 +123,7 @@
       let walkTarget = null;
       let blockedWalkTime = 0;
       const neighbor = { x: 578, y: 160, name: '小安' };
+      const cafeKeeper = { x: 260, y: 145, name: '阿晴' };
       const dailyResident = { x: 758, y: 245, startX: 758, startY: 245, phase: 0, name: '阿澤', activities: [
         { x: 758, y: 245, label: '在港區站牌抄下公車時刻' },
         { x: 802, y: 245, label: '沿著港灣路散步' }
@@ -217,6 +218,10 @@
         ctx.fillStyle='#477d94';ctx.beginPath();ctx.arc(dailyResident.x,dailyResident.y,9,0,Math.PI*2);ctx.fill();
         ctx.fillStyle='#f5e4c4';ctx.beginPath();ctx.arc(dailyResident.x,dailyResident.y-2,4,0,Math.PI*2);ctx.fill();
         roundedRect(dailyResident.x+7,dailyResident.y-22,20,15,5,'#f7ecd0');ctx.fillStyle='#617565';ctx.font='bold 10px system-ui';ctx.textAlign='center';ctx.fillText('♫',dailyResident.x+17,dailyResident.y-11);
+        ctx.fillStyle='#283b37';ctx.beginPath();ctx.ellipse(cafeKeeper.x,cafeKeeper.y+9,10,4,0,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle='#c86e58';ctx.beginPath();ctx.arc(cafeKeeper.x,cafeKeeper.y,9,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle='#f5e4c4';ctx.beginPath();ctx.arc(cafeKeeper.x,cafeKeeper.y-2,4,0,Math.PI*2);ctx.fill();
+        roundedRect(cafeKeeper.x+7,cafeKeeper.y-22,20,15,5,'#f7ecd0');ctx.fillStyle='#617565';ctx.font='bold 10px system-ui';ctx.textAlign='center';ctx.fillText('i',cafeKeeper.x+17,cafeKeeper.y-11);
         // Player shadow, body and facing direction.
         ctx.fillStyle='#172a25aa';ctx.beginPath();ctx.ellipse(player.x,player.y+10,11,5,0,0,Math.PI*2);ctx.fill();
         ctx.fillStyle='#23483c';ctx.beginPath();ctx.arc(player.x,player.y,10,0,Math.PI*2);ctx.fill();
@@ -244,7 +249,9 @@
         if(!sketchbook.found&&!sketchbook.resolved&&bookDistance<28){sketchbook.found=true;saveProgress();message.textContent='你在長椅旁找到一本素描本。回去找小安，或交給公園服務台。';return;}
         if(sketchbook.found&&!sketchbook.resolved&&npcDistance<46){message.textContent='你找到小安的素描本了。想怎麼處理？';choices.hidden=false;return;}
         if(sketchbook.resolved&&npcDistance<46){message.textContent=trust>0?'小安：謝謝你親自把素描本還回來。傍晚的河岸很漂亮，有空可以去散步。':'小安：我從服務台領回素描本了，謝謝你幫忙找它。';return;}
-        const nearest=nearestPlace();const p=nearest.place;if(nearest.d<46){if(!p.photographed){p.photographed=true;saveProgress();const count=places.filter(place=>place.photographed).length;photoCount.textContent=`${count}/${places.length}`;message.textContent=`${p.name}：${p.detail} 你拍下照片（${count}/${places.length}）。`;}else{message.textContent=`${p.name}：${p.detail} 你已經拍過這裡。`;}}else if(npcDistance<46){message.textContent='小安正在找她的素描本。';}else{message.textContent='附近沒有特別的地點。沿著街道走走看看吧。';}
+        const cafeKeeperDistance=Math.hypot(cafeKeeper.x-player.x,cafeKeeper.y-player.y);const nearest=nearestPlace();
+        if(cafeKeeperDistance<46&&cafeKeeperDistance<nearest.d){message.textContent=`${cafeKeeper.name}：想去郊區小菜園，可以從中央大道轉進南側小徑；要到港灣站，搭公車很快就到。`;return;}
+        const p=nearest.place;if(nearest.d<46){if(!p.photographed){p.photographed=true;saveProgress();const count=places.filter(place=>place.photographed).length;photoCount.textContent=`${count}/${places.length}`;message.textContent=`${p.name}：${p.detail} 你拍下照片（${count}/${places.length}）。`;}else{message.textContent=`${p.name}：${p.detail} 你已經拍過這裡。`;}}else if(npcDistance<46){message.textContent='小安正在找她的素描本。';}else{message.textContent='附近沒有特別的地點。沿著街道走走看看吧。';}
       }
       function updateDistrict(){const z=zones.find(z=>player.x>=z.x&&player.x<z.x+z.w&&player.y>=z.y&&player.y<z.y+z.h);districtLabel.textContent=z?.label||'街道';}
       function canMove(x,y){
