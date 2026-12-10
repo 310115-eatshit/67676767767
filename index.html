@@ -156,13 +156,13 @@
       const photoAlbumStatus=document.querySelector('#photo-album-status');
       const saveKey='free-city-prototype-v1';
       let savedProgress={};
-      try{savedProgress=JSON.parse(localStorage.getItem(saveKey)||'{}')||{};}catch{savedProgress={};}
+      try{const parsedProgress=JSON.parse(localStorage.getItem(saveKey)||'{}');if(parsedProgress&&typeof parsedProgress==='object'&&!Array.isArray(parsedProgress))savedProgress=parsedProgress;}catch{}
       places.forEach(place=>{place.photographed=Array.isArray(savedProgress.photos)&&savedProgress.photos.includes(place.name);});
       sketchbook.found=savedProgress.sketchbookFound===true;
       sketchbook.resolved=savedProgress.sketchbookResolved===true;
-      streetIncident.choice=savedProgress.streetIncidentChoice||null;
-      trust=Number.isFinite(savedProgress.trust)?savedProgress.trust:0;
-      policeAttention=Number.isFinite(savedProgress.policeAttention)?savedProgress.policeAttention:0;
+      streetIncident.choice=['join','help'].includes(savedProgress.streetIncidentChoice)?savedProgress.streetIncidentChoice:null;
+      trust=Number.isSafeInteger(savedProgress.trust)&&savedProgress.trust>=0?savedProgress.trust:0;
+      policeAttention=Number.isSafeInteger(savedProgress.policeAttention)&&savedProgress.policeAttention>=0?savedProgress.policeAttention:0;
       function updatePhotoAlbum(){const photographed=places.filter(place=>place.photographed);photoCount.textContent=`${photographed.length}/${places.length}`;photoAlbumSummary.textContent=`城市照片（${photographed.length}/${places.length}）`;photoAlbumStatus.textContent=photographed.length?`已拍下：${photographed.map(place=>place.name).join('、')}`:'尚未拍攝照片；走近地點後按 E 可拍下城市照片。';}
       updatePhotoAlbum();
       document.querySelector('#police-count').textContent=String(policeAttention);

@@ -102,6 +102,23 @@ function reachIncident(game) {
   game.key('e');
 }
 
+// Invalid or old save values should be ignored without corrupting game state.
+{
+  const storage = new Map([['free-city-prototype-v1', JSON.stringify({
+    photos: ['未知地點', '青葉咖啡'],
+    streetIncidentChoice: 'unexpected',
+    trust: -3,
+    policeAttention: 1.5
+  })]]);
+  const game = createGame(storage);
+  assert.equal(game.element('photo-count').textContent, '1/9');
+  assert.match(game.element('photo-album-status').textContent, /青葉咖啡/);
+  assert.equal(game.element('trust-count').textContent, '0');
+  assert.equal(game.element('police-count').textContent, '0');
+  reachIncident(game);
+  assert.equal(game.element('incident-choices').hidden, false);
+}
+
 // Blocked click targets should stop and explain how to continue.
 {
   const game = createGame();
