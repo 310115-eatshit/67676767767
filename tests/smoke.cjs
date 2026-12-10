@@ -123,11 +123,15 @@ for (const [choice, expectedMessage, savedField, savedValue] of [
   game.incidentButtons.find(button => button.dataset.incidentChoice === choice).handlers.click();
   assert.ok(game.element('game-message').textContent.includes(expectedMessage));
   assert.equal(game.focusedId(), 'city');
+  assert.equal(game.element('police-count').textContent, String(savedField === 'policeAttention' ? 1 : 0));
+  assert.equal(game.element('trust-count').textContent, String(savedField === 'trust' ? 1 : 0));
   assert.equal(JSON.parse(storage.get('free-city-prototype-v1'))[savedField], savedValue);
 
   game = createGame(storage);
   reachIncident(game);
   assert.match(game.element('game-message').textContent, /受害者已到服務站報案|警方仍在調查/);
+  assert.equal(game.element('police-count').textContent, String(savedField === 'policeAttention' ? 1 : 0));
+  assert.equal(game.element('trust-count').textContent, String(savedField === 'trust' ? 1 : 0));
 }
 
 // Keyboard users should land on quest choices and return to the map after choosing.
@@ -143,6 +147,7 @@ for (const [choice, expectedMessage, savedField, savedValue] of [
   assert.equal(game.focusedId(), 'quest-return');
   game.questButtons[0].handlers.click();
   assert.equal(game.focusedId(), 'city');
+  assert.equal(game.element('trust-count').textContent, '1');
 }
 
 // The two new landmarks should be reachable and included in the photo total.

@@ -78,7 +78,7 @@
     <section aria-labelledby="play-title">
       <h2 id="play-title">街區散步・可玩原型</h2>
       <div class="game-shell">
-        <div class="game-top"><span><strong>新港市</strong> / 中央街區</span><span><span id="district-label">市中心</span> · 📷 <span id="photo-count">0/9</span> · 交通 <span id="travel-mode">步行</span> · 警方關注 <span id="police-count">0</span></span></div>
+        <div class="game-top"><span><strong>新港市</strong> / 中央街區</span><span><span id="district-label">市中心</span> · 📷 <span id="photo-count">0/9</span> · 居民信任 <span id="trust-count">0</span> · 交通 <span id="travel-mode">步行</span> · 警方關注 <span id="police-count">0</span></span></div>
         <canvas id="city" width="960" height="540" tabindex="0" aria-describedby="game-message" aria-label="俯視角城市地圖，可用方向鍵或 WASD 移動"></canvas>
         <div class="game-controls">
           <p id="game-message" aria-live="polite">點擊地圖或用方向鍵／WASD 步行，走近地點按 <kbd>E</kbd> 查看；自行車站旁按 <kbd>B</kbd> 租還，公車站旁按 <kbd>T</kbd> 搭乘。手機也可使用方向按鈕。</p>
@@ -166,6 +166,7 @@
       function updatePhotoAlbum(){const photographed=places.filter(place=>place.photographed);photoCount.textContent=`${photographed.length}/${places.length}`;photoAlbumSummary.textContent=`城市照片（${photographed.length}/${places.length}）`;photoAlbumStatus.textContent=photographed.length?`已拍下：${photographed.map(place=>place.name).join('、')}`:'尚未拍攝照片；走近地點後按 E 可拍下城市照片。';}
       updatePhotoAlbum();
       document.querySelector('#police-count').textContent=String(policeAttention);
+      document.querySelector('#trust-count').textContent=String(trust);
       function saveProgress(){
         try{localStorage.setItem(saveKey,JSON.stringify({photos:places.filter(place=>place.photographed).map(place=>place.name),sketchbookFound:sketchbook.found,sketchbookResolved:sketchbook.resolved,trust,streetIncidentChoice:streetIncident.choice,policeAttention}));}catch{}
       }
@@ -281,13 +282,13 @@
         const choices=document.querySelector('#quest-choices');choices.hidden=true;sketchbook.resolved=true;
         if(button.dataset.choice==='return'){trust+=1;message.textContent=`小安接過素描本，謝謝你幫忙。鄰居信任 +1（${trust}）。`;}
         else{message.textContent='你把素描本放進公園服務台的失物招領箱。小安晚點就能去領取。';}
-        saveProgress();canvas.focus();
+        document.querySelector('#trust-count').textContent=String(trust);saveProgress();canvas.focus();
       }));
       document.querySelectorAll('[data-incident-choice]').forEach(button=>button.addEventListener('click',()=>{
         document.querySelector('#incident-choices').hidden=true;streetIncident.choice=button.dataset.incidentChoice;
         if(streetIncident.choice==='join'){policeAttention+=1;trust=Math.max(0,trust-1);message.textContent=`你選擇跟上搶包者。警方開始留意你，警方關注 +1（${policeAttention}）；居民信任 ${trust}。`;}
         else{trust+=1;message.textContent=`你陪受害者到服務站求助。居民信任 +1（${trust}）。`;}
-        document.querySelector('#police-count').textContent=String(policeAttention);saveProgress();canvas.focus();
+        document.querySelector('#police-count').textContent=String(policeAttention);document.querySelector('#trust-count').textContent=String(trust);saveProgress();canvas.focus();
       }));
       document.querySelectorAll('[data-dir]').forEach(button=>{const dir=button.dataset.dir;const key={up:'arrowup',down:'arrowdown',left:'arrowleft',right:'arrowright'}[dir];button.addEventListener('pointerdown',e=>{e.preventDefault();walkTarget=null;blockedWalkTime=0;keys.add(key);});['pointerup','pointercancel','pointerleave'].forEach(name=>button.addEventListener(name,()=>keys.delete(key)));});
       let last=performance.now();
