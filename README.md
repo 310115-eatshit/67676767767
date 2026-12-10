@@ -10,6 +10,7 @@
 - `knowledge/experience.md`：開發經驗與可重用範圍
 - `knowledge/decision.md`：等待擁有者確認的決策、推薦與影響
 - `.github/workflows/pages.yml`：GitHub Actions 自動部署
+- `tests/smoke.cjs`：Node.js 內建模組執行的互動冒煙檢查
 
 ## 遊玩方式
 
@@ -30,5 +31,7 @@
 ## 發布
 
 將更新推送到 `main` 分支後，GitHub Actions 會把網站發布到 GitHub Pages。若儲存庫首次啟用 Pages，請在 **Settings → Pages → Build and deployment** 將來源設為 **GitHub Actions**。
+
+本機可執行 `node tests/smoke.cjs`，檢查主要互動流程；部署工作流程也會先執行這項檢查。
 
 目前是早期原型，地圖、人物和活動仍會持續擴充。
