@@ -109,6 +109,7 @@
       const keys = new Set();
       const player = { x: 575, y: 186, speed: 190, facing: 1 };
       let walkTarget = null;
+      let blockedWalkTime = 0;
       const neighbor = { x: 578, y: 160, name: '小安' };
       const sketchbook = { x: 630, y: 145, found: false, resolved: false };
       const streetIncident = { x: 660, y: 305, choice: null };
@@ -215,10 +216,10 @@
         if(x+radius>714&&y+radius>288)return false;
         return !buildings.some(([bx,by,bw,bh])=>{const cx=Math.max(bx,Math.min(x,bx+bw));const cy=Math.max(by,Math.min(y,by+bh));return Math.hypot(x-cx,y-cy)<radius;});
       }
-      window.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();if(k==='e'){interact();return;}keys.add(k);},{passive:false});
+      window.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();if(k==='e'){interact();return;}if(['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d'].includes(k)){walkTarget=null;blockedWalkTime=0;}keys.add(k);},{passive:false});
       window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
       window.addEventListener('blur',()=>keys.clear());
-      canvas.addEventListener('pointerdown',e=>{const r=canvas.getBoundingClientRect();walkTarget={x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height};canvas.focus();});
+      canvas.addEventListener('pointerdown',e=>{const r=canvas.getBoundingClientRect();walkTarget={x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height};blockedWalkTime=0;canvas.focus();});
       document.querySelector('#interact').addEventListener('click',interact);
       document.querySelectorAll('[data-choice]').forEach(button=>button.addEventListener('click',()=>{
         const choices=document.querySelector('#quest-choices');choices.hidden=true;sketchbook.resolved=true;
@@ -232,9 +233,9 @@
         else{trust+=1;message.textContent=`你陪受害者到服務站求助。居民信任 +1（${trust}）。`;}
         document.querySelector('#police-count').textContent=String(policeAttention);saveProgress();
       }));
-      document.querySelectorAll('[data-dir]').forEach(button=>{const dir=button.dataset.dir;const key={up:'arrowup',down:'arrowdown',left:'arrowleft',right:'arrowright'}[dir];button.addEventListener('pointerdown',e=>{e.preventDefault();keys.add(key);});['pointerup','pointercancel','pointerleave'].forEach(name=>button.addEventListener(name,()=>keys.delete(key)));});
+      document.querySelectorAll('[data-dir]').forEach(button=>{const dir=button.dataset.dir;const key={up:'arrowup',down:'arrowdown',left:'arrowleft',right:'arrowright'}[dir];button.addEventListener('pointerdown',e=>{e.preventDefault();walkTarget=null;blockedWalkTime=0;keys.add(key);});['pointerup','pointercancel','pointerleave'].forEach(name=>button.addEventListener(name,()=>keys.delete(key)));});
       let last=performance.now();
-      function frame(now){const dt=Math.min((now-last)/1000,.04);last=now;let dx=0,dy=0;if(keys.has('arrowleft')||keys.has('a'))dx--;if(keys.has('arrowright')||keys.has('d'))dx++;if(keys.has('arrowup')||keys.has('w'))dy--;if(keys.has('arrowdown')||keys.has('s'))dy++;if(!dx&&!dy&&walkTarget){dx=walkTarget.x-player.x;dy=walkTarget.y-player.y;if(Math.hypot(dx,dy)<8){walkTarget=null;dx=dy=0;}}if(dx||dy){const len=Math.hypot(dx,dy);const nx=player.x+dx/len*player.speed*dt;const ny=player.y+dy/len*player.speed*dt;if(canMove(nx,player.y))player.x=nx;if(canMove(player.x,ny))player.y=ny;if(dx)player.facing=Math.sign(dx);if(walkTarget&&Math.hypot(walkTarget.x-player.x,walkTarget.y-player.y)<8)walkTarget=null;updateDistrict();}draw();requestAnimationFrame(frame);}
+      function frame(now){const dt=Math.min((now-last)/1000,.04);last=now;let dx=0,dy=0;const keyboardMoving=keys.has('arrowleft')||keys.has('a')||keys.has('arrowright')||keys.has('d')||keys.has('arrowup')||keys.has('w')||keys.has('arrowdown')||keys.has('s');if(keys.has('arrowleft')||keys.has('a'))dx--;if(keys.has('arrowright')||keys.has('d'))dx++;if(keys.has('arrowup')||keys.has('w'))dy--;if(keys.has('arrowdown')||keys.has('s'))dy++;if(!keyboardMoving&&walkTarget){dx=walkTarget.x-player.x;dy=walkTarget.y-player.y;if(Math.hypot(dx,dy)<8){walkTarget=null;blockedWalkTime=0;dx=dy=0;}}if(dx||dy){const startX=player.x,startY=player.y,len=Math.hypot(dx,dy);const nx=player.x+dx/len*player.speed*dt;const ny=player.y+dy/len*player.speed*dt;if(canMove(nx,player.y))player.x=nx;if(canMove(player.x,ny))player.y=ny;if(dx)player.facing=Math.sign(dx);if(walkTarget&&!keyboardMoving){const moved=Math.hypot(player.x-startX,player.y-startY);if(moved<0.1){blockedWalkTime+=dt;if(blockedWalkTime>=0.65){walkTarget=null;blockedWalkTime=0;message.textContent='前方被建築或河岸擋住了。請改點道路上的位置，或用方向鍵／WASD 繞行。';}}else{blockedWalkTime=0;}if(walkTarget&&Math.hypot(walkTarget.x-player.x,walkTarget.y-player.y)<8){walkTarget=null;blockedWalkTime=0;}}updateDistrict();}draw();requestAnimationFrame(frame);}
       updateDistrict();requestAnimationFrame(frame);
     })();
   </script>
