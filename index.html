@@ -49,6 +49,7 @@
     .photo-album { padding:0 16px 14px; color:var(--muted); }
     .photo-album summary { color:var(--mint); cursor:pointer; font-weight:600; }
     .photo-album p { margin:8px 0 0; line-height:1.6; }
+    .save-status { color:#9bc0aa !important; font-size:.78rem !important; }
     .touch-pad { display:none; grid-template-columns:repeat(3,44px); gap:5px; }
     .touch-pad button { min-height:40px; padding:5px; touch-action:none; }
     footer { border-top:1px solid #ffffff1b; margin-top:48px; padding-top:18px; color:#91a79e; font-size:.84rem; }
@@ -79,9 +80,10 @@
       <h2 id="play-title">街區散步・可玩原型</h2>
       <div class="game-shell">
         <div class="game-top"><span><strong>新港市</strong> / 中央街區</span><span><span id="district-label">市中心</span> · 📷 <span id="photo-count">0/9</span> · 居民信任 <span id="trust-count">0</span> · 交通 <span id="travel-mode">步行</span> · 警方關注 <span id="police-count">0</span></span></div>
-        <canvas id="city" width="960" height="540" tabindex="0" aria-describedby="game-message" aria-label="俯視角城市地圖，可用方向鍵或 WASD 移動"></canvas>
+        <canvas id="city" width="960" height="540" tabindex="0" aria-describedby="game-message save-status" aria-label="俯視角城市地圖，可用方向鍵或 WASD 移動"></canvas>
         <div class="game-controls">
           <p id="game-message" aria-live="polite">點擊地圖或用方向鍵／WASD 步行，走近地點按 <kbd>E</kbd> 查看；自行車站旁按 <kbd>B</kbd> 租還，公車站旁按 <kbd>T</kbd> 搭乘。手機也可使用方向按鈕。</p>
+          <p id="save-status" class="save-status" role="status" aria-live="polite">遊戲進度會保存在此瀏覽器。</p>
           <div class="touch-pad" aria-label="觸控移動">
             <span></span><button data-dir="up" aria-label="向上">↑</button><span></span>
             <button data-dir="left" aria-label="向左">←</button><button data-dir="down" aria-label="向下">↓</button><button data-dir="right" aria-label="向右">→</button>
@@ -155,8 +157,14 @@
       const photoAlbumSummary=document.querySelector('#photo-album-summary');
       const photoAlbumStatus=document.querySelector('#photo-album-status');
       const saveKey='free-city-prototype-v1';
+      const saveStatus=document.querySelector('#save-status');
+      let saveAvailable=true;
       let savedProgress={};
-      try{const parsedProgress=JSON.parse(localStorage.getItem(saveKey)||'{}');if(parsedProgress&&typeof parsedProgress==='object'&&!Array.isArray(parsedProgress))savedProgress=parsedProgress;}catch{}
+      function updateSaveStatus(){saveStatus.textContent=saveAvailable?'遊戲進度會保存在此瀏覽器。':'本機儲存不可用；重新整理後可能無法保留進度。';}
+      let rawProgress=null;
+      try{rawProgress=localStorage.getItem(saveKey);}catch{saveAvailable=false;}
+      if(rawProgress){try{const parsedProgress=JSON.parse(rawProgress);if(parsedProgress&&typeof parsedProgress==='object'&&!Array.isArray(parsedProgress))savedProgress=parsedProgress;}catch{}}
+      updateSaveStatus();
       places.forEach(place=>{place.photographed=Array.isArray(savedProgress.photos)&&savedProgress.photos.includes(place.name);});
       sketchbook.found=savedProgress.sketchbookFound===true;
       sketchbook.resolved=savedProgress.sketchbookResolved===true;
@@ -168,7 +176,7 @@
       document.querySelector('#police-count').textContent=String(policeAttention);
       document.querySelector('#trust-count').textContent=String(trust);
       function saveProgress(){
-        try{localStorage.setItem(saveKey,JSON.stringify({photos:places.filter(place=>place.photographed).map(place=>place.name),sketchbookFound:sketchbook.found,sketchbookResolved:sketchbook.resolved,trust,streetIncidentChoice:streetIncident.choice,policeAttention}));}catch{}
+        try{localStorage.setItem(saveKey,JSON.stringify({photos:places.filter(place=>place.photographed).map(place=>place.name),sketchbookFound:sketchbook.found,sketchbookResolved:sketchbook.resolved,trust,streetIncidentChoice:streetIncident.choice,policeAttention}));}catch{saveAvailable=false;updateSaveStatus();}
       }
       const zones = [
         { x: 0, y: 0, w: 320, h: 270, label: '住宅區', fill: '#849a75' },

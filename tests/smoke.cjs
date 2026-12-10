@@ -5,7 +5,7 @@ const vm = require('node:vm');
 const html = fs.readFileSync('index.html', 'utf8');
 const match = html.match(/<script>([\s\S]*?)<\/script>/);
 assert.ok(match, 'index.html must include the game script');
-assert.match(html, /aria-describedby="game-message"/);
+assert.match(html, /aria-describedby="game-message save-status"/);
 assert.match(html, /自行車站旁按 <kbd>B<\/kbd> 租還，公車站旁按 <kbd>T<\/kbd> 搭乘/);
 const gameScript = match[1];
 new vm.Script(gameScript, { filename: 'index.html inline game script' });
@@ -117,6 +117,19 @@ function reachIncident(game) {
   assert.equal(game.element('police-count').textContent, '0');
   reachIncident(game);
   assert.equal(game.element('incident-choices').hidden, false);
+}
+
+// Storage restrictions should be visible while the game remains playable.
+{
+  const unavailableStorage = new Map();
+  unavailableStorage.get = () => { throw new Error('storage read blocked'); };
+  unavailableStorage.set = () => { throw new Error('storage write blocked'); };
+  const game = createGame(unavailableStorage);
+  assert.match(game.element('save-status').textContent, /本機儲存不可用/);
+  reachIncident(game);
+  game.incidentButtons.find(button => button.dataset.incidentChoice === 'help').handlers.click();
+  assert.match(game.element('game-message').textContent, /居民信任 \+1/);
+  assert.match(game.element('save-status').textContent, /重新整理後可能無法保留進度/);
 }
 
 // Blocked click targets should stop and explain how to continue.
