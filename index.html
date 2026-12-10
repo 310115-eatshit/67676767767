@@ -74,7 +74,7 @@
     <section aria-labelledby="play-title">
       <h2 id="play-title">街區散步・可玩原型</h2>
       <div class="game-shell">
-        <div class="game-top"><span><strong>新港市</strong> / 中央街區</span><span><span id="district-label">市中心</span> · 📷 <span id="photo-count">0/5</span> · 警方關注 <span id="police-count">0</span></span></div>
+        <div class="game-top"><span><strong>新港市</strong> / 中央街區</span><span><span id="district-label">市中心</span> · 📷 <span id="photo-count">0/7</span> · 警方關注 <span id="police-count">0</span></span></div>
         <canvas id="city" width="960" height="540" tabindex="0" aria-label="俯視角城市地圖，可用方向鍵或 WASD 移動"></canvas>
         <div class="game-controls">
           <p id="game-message" aria-live="polite">點擊或輕觸地圖即可步行；也可用方向鍵或 WASD。走近地點後按 <kbd>E</kbd> 查看。</p>
@@ -113,7 +113,7 @@
       const neighbor = { x: 578, y: 160, name: '小安' };
       const dailyResident = { x: 758, y: 245, startX: 758, startY: 245, phase: 0, name: '阿澤', activities: [
         { x: 758, y: 245, label: '在港區站牌抄下公車時刻' },
-        { x: 704, y: 245, label: '沿著海邊街道散步' }
+        { x: 802, y: 245, label: '沿著港灣路散步' }
       ] };
       let residentActivityTime = 0;
       const sketchbook = { x: 630, y: 145, found: false, resolved: false };
@@ -125,7 +125,9 @@
         { x: 624, y: 187, name: '中央公園', detail: '幾個居民在樹蔭下聊天，腳踏車沿著步道慢慢經過。' },
         { x: 700, y: 377, name: '河岸碼頭', detail: '河風吹過欄杆，遠處可以看見跨河橋和港區吊臂。' },
         { x: 368, y: 405, name: '轉角書店', detail: '門口的小黑板寫著今晚的讀書會主題。' },
-        { x: 780, y: 136, name: '港區舊車站', detail: '老月台旁還留著褪色的時刻表，遠方傳來港口汽笛聲。' }
+        { x: 780, y: 136, name: '港區舊車站', detail: '老月台旁還留著褪色的時刻表，遠方傳來港口汽笛聲。' },
+        { x: 325, y: 270, name: '中央轉運路口', detail: '中央大道和新港路在此交會。向西沿中央大道前往住宅區，向北到市中心，向東接港區方向。' },
+        { x: 686, y: 270, name: '港灣十字路口', detail: '港灣路與新港路相接。沿著南側街道可以走到海邊步道和河岸碼頭。' }
       ];
       const photoCount=document.querySelector('#photo-count');
       const saveKey='free-city-prototype-v1';
