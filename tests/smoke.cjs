@@ -147,17 +147,25 @@ for (const [choice, expectedMessage, savedField, savedValue] of [
 
 // The two new landmarks should be reachable and included in the photo total.
 {
-  const game = createGame();
+  const storage = new Map();
+  let game = createGame(storage);
   assert.equal(game.element('photo-count').textContent, '0/9');
+  assert.equal(game.element('photo-album-status').textContent, '尚未拍攝照片；走近地點後按 E 可拍下城市照片。');
   move(game, 's', 8);
   move(game, 'a', 33);
   game.key('e');
   assert.match(game.element('game-message').textContent, /中央轉運路口/);
   assert.equal(game.element('photo-count').textContent, '1/9');
+  assert.match(game.element('photo-album-status').textContent, /中央轉運路口/);
   move(game, 'd', 48);
   game.key('e');
   assert.match(game.element('game-message').textContent, /港灣十字路口/);
   assert.equal(game.element('photo-count').textContent, '2/9');
+  assert.match(game.element('photo-album-status').textContent, /中央轉運路口、港灣十字路口/);
+  game.key('e');
+  assert.equal(game.element('photo-count').textContent, '2/9');
+  game = createGame(storage);
+  assert.match(game.element('photo-album-status').textContent, /中央轉運路口、港灣十字路口/);
 }
 
 // Residents rotate activities, while the closest cafe interaction remains available.

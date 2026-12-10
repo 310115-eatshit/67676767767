@@ -46,6 +46,9 @@
     .choice-row[hidden] { display:none; }
     .choice-row button { border:1px solid #ffffff25; background:#203032; color:var(--ink); border-radius:9px; padding:9px 12px; font:inherit; cursor:pointer; }
     .choice-row button:hover { border-color:var(--mint); }
+    .photo-album { padding:0 16px 14px; color:var(--muted); }
+    .photo-album summary { color:var(--mint); cursor:pointer; font-weight:600; }
+    .photo-album p { margin:8px 0 0; line-height:1.6; }
     .touch-pad { display:none; grid-template-columns:repeat(3,44px); gap:5px; }
     .touch-pad button { min-height:40px; padding:5px; touch-action:none; }
     footer { border-top:1px solid #ffffff1b; margin-top:48px; padding-top:18px; color:#91a79e; font-size:.84rem; }
@@ -95,6 +98,10 @@
           <button type="button" data-incident-choice="join">跟上搶包者</button>
           <button type="button" data-incident-choice="help">陪受害者去服務站</button>
         </div>
+        <details class="photo-album">
+          <summary id="photo-album-summary">城市照片（0/9）</summary>
+          <p id="photo-album-status" aria-live="polite">尚未拍攝照片；走近地點後按 E 可拍下城市照片。</p>
+        </details>
       </div>
     </section>
     <section class="columns" aria-label="遊戲方向">
@@ -145,6 +152,8 @@
         { x: 760, y: 140, name: '港區貨運廣場', detail: '貨車沿著寬闊街道進出，遠處的倉庫和吊臂勾勒出港區日常。' }
       ];
       const photoCount=document.querySelector('#photo-count');
+      const photoAlbumSummary=document.querySelector('#photo-album-summary');
+      const photoAlbumStatus=document.querySelector('#photo-album-status');
       const saveKey='free-city-prototype-v1';
       let savedProgress={};
       try{savedProgress=JSON.parse(localStorage.getItem(saveKey)||'{}')||{};}catch{savedProgress={};}
@@ -154,7 +163,8 @@
       streetIncident.choice=savedProgress.streetIncidentChoice||null;
       trust=Number.isFinite(savedProgress.trust)?savedProgress.trust:0;
       policeAttention=Number.isFinite(savedProgress.policeAttention)?savedProgress.policeAttention:0;
-      photoCount.textContent=`${places.filter(place=>place.photographed).length}/${places.length}`;
+      function updatePhotoAlbum(){const photographed=places.filter(place=>place.photographed);photoCount.textContent=`${photographed.length}/${places.length}`;photoAlbumSummary.textContent=`城市照片（${photographed.length}/${places.length}）`;photoAlbumStatus.textContent=photographed.length?`已拍下：${photographed.map(place=>place.name).join('、')}`:'尚未拍攝照片；走近地點後按 E 可拍下城市照片。';}
+      updatePhotoAlbum();
       document.querySelector('#police-count').textContent=String(policeAttention);
       function saveProgress(){
         try{localStorage.setItem(saveKey,JSON.stringify({photos:places.filter(place=>place.photographed).map(place=>place.name),sketchbookFound:sketchbook.found,sketchbookResolved:sketchbook.resolved,trust,streetIncidentChoice:streetIncident.choice,policeAttention}));}catch{}
@@ -251,7 +261,7 @@
         if(sketchbook.resolved&&npcDistance<46){message.textContent=trust>0?'小安：謝謝你親自把素描本還回來。傍晚的河岸很漂亮，有空可以去散步。':'小安：我從服務台領回素描本了，謝謝你幫忙找它。';return;}
         const cafeKeeperDistance=Math.hypot(cafeKeeper.x-player.x,cafeKeeper.y-player.y);const nearest=nearestPlace();
         if(cafeKeeperDistance<46&&cafeKeeperDistance<nearest.d){message.textContent=`${cafeKeeper.name}：想去郊區小菜園，可以從中央大道轉進南側小徑；要到港灣站，搭公車很快就到。`;return;}
-        const p=nearest.place;if(nearest.d<46){if(!p.photographed){p.photographed=true;saveProgress();const count=places.filter(place=>place.photographed).length;photoCount.textContent=`${count}/${places.length}`;message.textContent=`${p.name}：${p.detail} 你拍下照片（${count}/${places.length}）。`;}else{message.textContent=`${p.name}：${p.detail} 你已經拍過這裡。`;}}else if(npcDistance<46){message.textContent='小安正在找她的素描本。';}else{message.textContent='附近沒有特別的地點。沿著街道走走看看吧。';}
+        const p=nearest.place;if(nearest.d<46){if(!p.photographed){p.photographed=true;saveProgress();updatePhotoAlbum();const count=places.filter(place=>place.photographed).length;message.textContent=`${p.name}：${p.detail} 你拍下照片（${count}/${places.length}）。`;}else{message.textContent=`${p.name}：${p.detail} 你已經拍過這裡。`;}}else if(npcDistance<46){message.textContent='小安正在找她的素描本。';}else{message.textContent='附近沒有特別的地點。沿著街道走走看看吧。';}
       }
       function updateDistrict(){const z=zones.find(z=>player.x>=z.x&&player.x<z.x+z.w&&player.y>=z.y&&player.y<z.y+z.h);districtLabel.textContent=z?.label||'街道';}
       function canMove(x,y){
