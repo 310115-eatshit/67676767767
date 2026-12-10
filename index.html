@@ -84,6 +84,7 @@
             <button data-dir="left" aria-label="向左">←</button><button data-dir="down" aria-label="向下">↓</button><button data-dir="right" aria-label="向右">→</button>
           </div>
           <button id="ride-toggle" type="button" disabled>靠近中央轉運站租借自行車</button>
+          <button id="bus-ride" type="button" disabled>靠近站牌搭乘公車</button>
           <button id="interact" type="button">E　查看附近</button>
         </div>
         <div id="quest-choices" class="choice-row" hidden>
@@ -114,6 +115,11 @@
       const bikeStation = { x: 390, y: 270 };
       const rideToggle = document.querySelector('#ride-toggle');
       const travelMode = document.querySelector('#travel-mode');
+      const busRide = document.querySelector('#bus-ride');
+      const busStops = [
+        { x: 456, y: 270, name: '中央轉運站' },
+        { x: 686, y: 270, name: '港灣站' }
+      ];
       let walkTarget = null;
       let blockedWalkTime = 0;
       const neighbor = { x: 578, y: 160, name: '小安' };
@@ -195,6 +201,7 @@
         // Points of interest.
         places.forEach(p=>{ctx.fillStyle=p.photographed?'#8de0bd':'#f5bd73';ctx.beginPath();ctx.arc(p.x,p.y,13,0,Math.PI*2);ctx.fill();ctx.fillStyle='#523f2d';ctx.font='bold 15px system-ui';ctx.textAlign='center';ctx.fillText(p.photographed?'✓':'i',p.x,p.y+5);});
         roundedRect(bikeStation.x-11,bikeStation.y-21,22,19,4,'#d9e8c9');ctx.fillStyle='#37574c';ctx.font='bold 12px system-ui';ctx.textAlign='center';ctx.fillText('B',bikeStation.x,bikeStation.y-7);
+        busStops.forEach(stop=>{roundedRect(stop.x-7,stop.y+7,14,14,3,'#e7cc75');ctx.fillStyle='#4a4935';ctx.font='bold 9px system-ui';ctx.textAlign='center';ctx.fillText('BUS',stop.x,stop.y+17);});
         if(!sketchbook.found){roundedRect(sketchbook.x-7,sketchbook.y-5,14,10,2,'#e9a65e');ctx.strokeStyle='#fff0c9';ctx.beginPath();ctx.moveTo(sketchbook.x,sketchbook.y-4);ctx.lineTo(sketchbook.x,sketchbook.y+4);ctx.stroke();}
         ctx.fillStyle=streetIncident.choice?'#8de0bd':'#e88c72';ctx.beginPath();ctx.arc(streetIncident.x,streetIncident.y,13,0,Math.PI*2);ctx.fill();ctx.fillStyle='#4b342d';ctx.font='bold 15px system-ui';ctx.textAlign='center';ctx.fillText(streetIncident.choice?'✓':'!',streetIncident.x,streetIncident.y+5);
         // Neighbor in the park; the speech bubble marks an available conversation.
@@ -217,6 +224,9 @@
       function nearestPlace(){return places.map(place=>({place,d:Math.hypot(place.x-player.x,place.y-player.y)})).sort((a,b)=>a.d-b.d)[0];}
       function updateRideControl(){const nearby=Math.hypot(bikeStation.x-player.x,bikeStation.y-player.y)<48;rideToggle.disabled=!nearby;rideToggle.textContent=onBike?'歸還自行車（切換步行）':nearby?'租借自行車（移動更快）':'靠近中央轉運站租借自行車';travelMode.textContent=onBike?'騎乘中':'步行';}
       function toggleBike(){if(Math.hypot(bikeStation.x-player.x,bikeStation.y-player.y)>=48){message.textContent='請先走到中央轉運站旁的公共自行車站。';return;}onBike=!onBike;message.textContent=onBike?'你租借了公共自行車，移動速度提升。':'你歸還了自行車，改為步行。';updateRideControl();}
+      function nearestBusStop(){return busStops.map(stop=>({stop,d:Math.hypot(stop.x-player.x,stop.y-player.y)})).sort((a,b)=>a.d-b.d)[0];}
+      function updateBusControl(){const nearest=nearestBusStop();const available=nearest.d<42&&!onBike;busRide.disabled=!available;busRide.textContent=onBike&&nearest.d<42?'先回自行車站歸還再搭公車':available?`搭公車前往${busStops.find(stop=>stop!==nearest.stop).name}`:'靠近中央或港灣站搭公車';}
+      function rideBus(){const nearest=nearestBusStop();if(nearest.d>=42){message.textContent='請先走到中央轉運站或港灣站的站牌。';return;}if(onBike){message.textContent='請先回中央轉運路口的公共自行車站歸還自行車，再搭乘公車。';return;}const destination=busStops.find(stop=>stop!==nearest.stop);player.x=destination.x;player.y=destination.y+20;walkTarget=null;blockedWalkTime=0;updateDistrict();message.textContent=`你搭上公車，抵達${destination.name}。`;updateBusControl();}
       function interact(){
         const npcDistance=Math.hypot(neighbor.x-player.x,neighbor.y-player.y);
         const bookDistance=Math.hypot(sketchbook.x-player.x,sketchbook.y-player.y);
@@ -240,12 +250,13 @@
         if(x+radius>714&&y+radius>288)return false;
         return !buildings.some(([bx,by,bw,bh])=>{const cx=Math.max(bx,Math.min(x,bx+bw));const cy=Math.max(by,Math.min(y,by+bh));return Math.hypot(x-cx,y-cy)<radius;});
       }
-      window.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();if(k==='e'){interact();return;}if(k==='b'){toggleBike();return;}if(['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d'].includes(k)){walkTarget=null;blockedWalkTime=0;}keys.add(k);},{passive:false});
+      window.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();if(k==='e'){interact();return;}if(k==='b'){toggleBike();return;}if(k==='t'){rideBus();return;}if(['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d'].includes(k)){walkTarget=null;blockedWalkTime=0;}keys.add(k);},{passive:false});
       window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
       window.addEventListener('blur',()=>keys.clear());
       canvas.addEventListener('pointerdown',e=>{const r=canvas.getBoundingClientRect();walkTarget={x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height};blockedWalkTime=0;canvas.focus();});
       document.querySelector('#interact').addEventListener('click',interact);
       rideToggle.addEventListener('click',toggleBike);
+      busRide.addEventListener('click',rideBus);
       document.querySelectorAll('[data-choice]').forEach(button=>button.addEventListener('click',()=>{
         const choices=document.querySelector('#quest-choices');choices.hidden=true;sketchbook.resolved=true;
         if(button.dataset.choice==='return'){trust+=1;message.textContent=`小安接過素描本，謝謝你幫忙。鄰居信任 +1（${trust}）。`;}
@@ -260,8 +271,8 @@
       }));
       document.querySelectorAll('[data-dir]').forEach(button=>{const dir=button.dataset.dir;const key={up:'arrowup',down:'arrowdown',left:'arrowleft',right:'arrowright'}[dir];button.addEventListener('pointerdown',e=>{e.preventDefault();walkTarget=null;blockedWalkTime=0;keys.add(key);});['pointerup','pointercancel','pointerleave'].forEach(name=>button.addEventListener(name,()=>keys.delete(key)));});
       let last=performance.now();
-      function frame(now){const dt=Math.min((now-last)/1000,.04);last=now;residentActivityTime+=dt;if(residentActivityTime>=30){residentActivityTime-=30;dailyResident.phase=1-dailyResident.phase;dailyResident.startX=dailyResident.x;dailyResident.startY=dailyResident.y;}const activity=dailyResident.activities[dailyResident.phase];const walkProgress=Math.min(residentActivityTime/1.4,1);dailyResident.x=dailyResident.startX+(activity.x-dailyResident.startX)*walkProgress;dailyResident.y=dailyResident.startY+(activity.y-dailyResident.startY)*walkProgress;let dx=0,dy=0;const keyboardMoving=keys.has('arrowleft')||keys.has('a')||keys.has('arrowright')||keys.has('d')||keys.has('arrowup')||keys.has('w')||keys.has('arrowdown')||keys.has('s');if(keys.has('arrowleft')||keys.has('a'))dx--;if(keys.has('arrowright')||keys.has('d'))dx++;if(keys.has('arrowup')||keys.has('w'))dy--;if(keys.has('arrowdown')||keys.has('s'))dy++;if(!keyboardMoving&&walkTarget){dx=walkTarget.x-player.x;dy=walkTarget.y-player.y;if(Math.hypot(dx,dy)<8){walkTarget=null;blockedWalkTime=0;dx=dy=0;}}if(dx||dy){const startX=player.x,startY=player.y,len=Math.hypot(dx,dy),speed=onBike?285:player.speed;const nx=player.x+dx/len*speed*dt;const ny=player.y+dy/len*speed*dt;if(canMove(nx,player.y))player.x=nx;if(canMove(player.x,ny))player.y=ny;if(dx)player.facing=Math.sign(dx);if(walkTarget&&!keyboardMoving){const moved=Math.hypot(player.x-startX,player.y-startY);if(moved<0.1){blockedWalkTime+=dt;if(blockedWalkTime>=0.65){walkTarget=null;blockedWalkTime=0;message.textContent='前方被建築或河岸擋住了。請改點道路上的位置，或用方向鍵／WASD 繞行。';}}else{blockedWalkTime=0;}if(walkTarget&&Math.hypot(walkTarget.x-player.x,walkTarget.y-player.y)<8){walkTarget=null;blockedWalkTime=0;}}updateDistrict();}updateRideControl();draw();requestAnimationFrame(frame);}
-      updateDistrict();updateRideControl();requestAnimationFrame(frame);
+      function frame(now){const dt=Math.min((now-last)/1000,.04);last=now;residentActivityTime+=dt;if(residentActivityTime>=30){residentActivityTime-=30;dailyResident.phase=1-dailyResident.phase;dailyResident.startX=dailyResident.x;dailyResident.startY=dailyResident.y;}const activity=dailyResident.activities[dailyResident.phase];const walkProgress=Math.min(residentActivityTime/1.4,1);dailyResident.x=dailyResident.startX+(activity.x-dailyResident.startX)*walkProgress;dailyResident.y=dailyResident.startY+(activity.y-dailyResident.startY)*walkProgress;let dx=0,dy=0;const keyboardMoving=keys.has('arrowleft')||keys.has('a')||keys.has('arrowright')||keys.has('d')||keys.has('arrowup')||keys.has('w')||keys.has('arrowdown')||keys.has('s');if(keys.has('arrowleft')||keys.has('a'))dx--;if(keys.has('arrowright')||keys.has('d'))dx++;if(keys.has('arrowup')||keys.has('w'))dy--;if(keys.has('arrowdown')||keys.has('s'))dy++;if(!keyboardMoving&&walkTarget){dx=walkTarget.x-player.x;dy=walkTarget.y-player.y;if(Math.hypot(dx,dy)<8){walkTarget=null;blockedWalkTime=0;dx=dy=0;}}if(dx||dy){const startX=player.x,startY=player.y,len=Math.hypot(dx,dy),speed=onBike?285:player.speed;const nx=player.x+dx/len*speed*dt;const ny=player.y+dy/len*speed*dt;if(canMove(nx,player.y))player.x=nx;if(canMove(player.x,ny))player.y=ny;if(dx)player.facing=Math.sign(dx);if(walkTarget&&!keyboardMoving){const moved=Math.hypot(player.x-startX,player.y-startY);if(moved<0.1){blockedWalkTime+=dt;if(blockedWalkTime>=0.65){walkTarget=null;blockedWalkTime=0;message.textContent='前方被建築或河岸擋住了。請改點道路上的位置，或用方向鍵／WASD 繞行。';}}else{blockedWalkTime=0;}if(walkTarget&&Math.hypot(walkTarget.x-player.x,walkTarget.y-player.y)<8){walkTarget=null;blockedWalkTime=0;}}updateDistrict();}updateRideControl();updateBusControl();draw();requestAnimationFrame(frame);}
+      updateDistrict();updateRideControl();updateBusControl();requestAnimationFrame(frame);
     })();
   </script>
 </body>
